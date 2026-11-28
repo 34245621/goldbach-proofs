@@ -6,8 +6,8 @@
     "en": "Require many Goldbach representations at every small binary shift with at most O(X^(3/4)) exceptions."
   },
   "brief": {
-    "zh": "#4220 的合入证明只需所有移位都有一个见证，允许 X^(4/5) 个坏中心。新题既增加重数又缩小坏集；须检验近 1 零点会不会使归一化主项变小。对单一移位证明异常估计时要为随后 O(log X) 个平移的并集留余量。",
-    "en": "PR #4220 proves positivity at every small shift outside X^(4/5) centers. Improve both the representation floor and the exceptional exponent. Quantify the near-one-zero contribution and reserve enough saving to sum the individual exceptional sets."
+    "zh": "#4220 的合入证明只需所有移位都有一个见证，允许 X^(4/5) 个坏中心。新题既增加重数又缩小坏集；须检验近 1 零点会不会使归一化主项变小。对单一移位证明异常估计时要为随后 O(log X) 个平移的并集留余量。 子题 L-goldbach-cut-14cd6df1d69247ced54513fd 需要统计真实素数和在两层主弧之间低于 −X/24 的偶数。可比较 Li–Liu 命题 4.1：在所有本原狄利克雷 L 函数都有共同无零半平面时，该命题给出固定光滑权的宽主弧逐点渐近。用于此处须控制素数硬截断的两个端点，并在同一目标 m 上减去题目规定的小弧系数。论文见 https://arxiv.org/html/2610.26756v1#S4.SS2 ，无零定理见 https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/NumberTheory/DirichletL/Nonvanishing.lean",
+    "en": "PR #4220 proves positivity at every small shift outside X^(4/5) centers. Improve both the representation floor and the exceptional exponent. Quantify the near-one-zero contribution and reserve enough saving to sum the individual exceptional sets. For the signed-annulus child L-goldbach-cut-14cd6df1d69247ced54513fd, count the even targets where the actual prime coefficient on the difference of the two major arcs is below −X/24. Li–Liu, Proposition 4.1, gives a pointwise major-arc asymptotic for a fixed smooth weight assuming a common zero-free half-plane for all primitive Dirichlet L-functions. To use it here, control both endpoints of the sharp prime cutoff and subtract the prescribed small-arc coefficient at the same target m. See https://arxiv.org/html/2610.26756v1#S4.SS2 and the zero-free theorem at https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/NumberTheory/DirichletL/Nonvanishing.lean"
   },
   "depends_on": [],
   "imports": [],
