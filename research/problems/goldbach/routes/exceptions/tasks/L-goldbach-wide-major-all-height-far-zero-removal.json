@@ -1,0 +1,24 @@
+{
+  "id": "L-goldbach-wide-major-all-height-far-zero-removal",
+  "statement": "by\n  classical\n  let wave (v : ℝ) := Complex.exp (((2*Real.pi*v : ℝ) : ℂ)*Complex.I)\n  let primeSum (X : ℕ) (t : ℝ) := ∑ k ∈ Finset.range (X+1),\n    (((if 0 < k then (if k.Prime then Real.log k else 0) else 0) : ℝ) : ℂ) * wave ((k:ℝ)*t)\n  let arcs (X P : ℕ) : Set ℝ := {t | ∃ q a : ℕ, 1≤q ∧ q≤P ∧ a≤q ∧ a.Coprime q ∧\n    |t-(a:ℝ)/q| ≤ (P:ℝ)/((q:ℝ)*X)}\n  let primeMajor (X P m : ℕ) := intervalIntegral ((arcs X P).indicator\n    (fun t => (primeSum X t)^2 * wave (-(m:ℝ)*t))) 0 1 MeasureTheory.volume\n  let lowerEndpoint (X : ℕ) : ℕ := ⌊(X:ℝ)^(99/100:ℝ)⌋₊\n  let boundary (Y X j : ℕ) := min X (1+2^j*(Y-1))\n  let pieces (Y X : ℕ) := (Finset.range (Nat.log 2 X+1)).filter\n    (fun j => boundary Y X j < boundary Y X (j+1))\n  let regular (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) : ℂ → ℂ :=\n    if χ = 1 then DirichletCharacter.LFunctionTrivChar₁ q else DirichletCharacter.LFunction χ\n  let zeros (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (H : ℝ) : Finset ℂ :=\n    let box := {z : ℂ | z ∈ Complex.reProdIm (Set.Icc (1/2) 2) (Set.Icc (-H) H) ∧ regular q χ z = 0}\n    if h : box.Finite then h.toFinset.filter (fun z => 1/2 < z.re) else ∅\n  let transform (a b θ : ℝ) (s : ℂ) := mellin (fun x : ℝ =>\n    ((max 0 (min (x-a) (min 1 (b+1-x))) : ℝ) : ℂ) * Complex.exp (((θ*x : ℝ) : ℂ)*Complex.I)) s\n  let weight (q : ℕ) [NeZero q] (u : ZMod q) (χ : DirichletCharacter ℂ q) : ℂ :=\n    starRingEnd ℂ (∑ r : ZMod q, starRingEnd ℂ (ZMod.stdAddChar (u*r))*χ r) / (q.totient:ℂ)\n  let survivingCharacter (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (Y X : ℕ) (d θ : ℝ) : ℂ :=\n    ∑ j ∈ pieces Y X, let a : ℝ := boundary Y X j\n      let b : ℝ := boundary Y X (j+1)\n      (if χ = 1 then (1:ℂ) else 0) * transform a b θ 1 -\n        ∑ z ∈ (zeros q χ ((2*a)^8)).filter (fun z =>\n          χ.primitiveCharacter=1 ∨ 1-d<z.re),\n          (analyticOrderNatAt (regular q χ) z : ℂ) * transform a b θ z\n  let retainedMajor (X P m : ℕ) (d : ℝ) : ℂ :=\n    let Y := lowerEndpoint X\n    ∑ q ∈ Finset.Icc 1 P, if h : q=0 then 0 else\n      let _ : NeZero q := ⟨h⟩\n      let R : ℝ := (P:ℝ)/((q:ℝ)*X)\n      ∑ u : (ZMod q)ˣ, intervalIntegral (fun t : ℝ =>\n        (∑ χ : DirichletCharacter ℂ q, survivingCharacter q χ Y X d (2*Real.pi*t) *\n          weight q (u:ZMod q) χ)^2 *\n          wave (-(m:ℝ)*(((u:ZMod q).val:ℝ)/q+t))) (-R) R MeasureTheory.volume\n  exact ∃ K : ℝ, 0<K ∧ ∀ᶠ X : ℕ in Filter.atTop, ∀ P : ℕ, 1≤P →\n    (P:ℝ)≤(X:ℝ)^(8/25:ℝ) → ∀ d : ℝ, 0≤d → d≤1/2 → ∀ m : ℕ,\n    ‖primeMajor X P m-retainedMajor X P m d‖ ≤\n      10*(X:ℝ)^(1-1/200:ℝ)*(Real.log X)^2 + K*(1+Real.log (X:ℝ))^23*(X:ℝ)^(1-d/40)",
+  "plain_statement": {
+    "zh": "在 P≤X^(8/25) 的宽主弧上，从显式公式的每段零点表里删去所有来自本原非主特征且实部不超过 1−d 的零点。对每个目标 m，一致控制与完整素数主弧系数之差。",
+    "en": "For major arcs of width P up to X^(8/25), delete every zero in each explicit-formula segment induced by a nonprincipal primitive character with real part at most 1−d. Bound the error against the full prime major-arc coefficient uniformly for every target m."
+  },
+  "brief": {
+    "zh": "取 Y=⌊X^0.99⌋。在每段 [a,b] 的完整显式公式列表 |Im ρ|≤(2a)^8 中，按原始特征和重数保留主特征的所有零点、非主特征的近一零点及极点。平方后比较系数，包含全部交叉项。误差上界为 10 X^0.995(log X)^2 + K(1+log X)^23 X^(1−d/40)，对 1≤P≤X^(8/25)、0≤d≤1/2 及所有自然数 m 一致。固定正 d 时为 o(X)。此估计服务于同时多表示数路线，解析背景见 Pintz 第一部分第 8 节。",
+    "en": "Take Y=floor(X^0.99). On each [a,b], use the full explicit-formula list up to (2a)^8, preserving the pole, all zeros of principal primitive origin, and near-one nonprincipal zeros with their original character multiplicities. Squaring retains every cross term. The error is at most 10 X^0.995 (log X)^2 + K(1+log X)^23 X^(1−d/40), uniformly for 1≤P≤X^(8/25), 0≤d≤1/2 and every natural target m. For each fixed positive d this is o(X). The estimate feeds the simultaneous many-representations route. See Pintz, Part I, section 8."
+  },
+  "source": "https://arxiv.org/abs/1804.05561",
+  "program": "exceptions",
+  "role": "target",
+  "challenge_only": true,
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.BinaryShiftExceptionUnion"
+  ],
+  "depends_on": [
+    "L-goldbach-binary-shift-exception-union"
+  ],
+  "track": "exceptions"
+}

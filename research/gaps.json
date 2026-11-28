@@ -16608,15 +16608,15 @@
       "route_source": "exceptions"
     },
     {
-      "id": "L-goldbach-wide-major-far-zero-removal",
-      "statement": "by\n  classical\n  let wave (v : ℝ) := Complex.exp (((2*Real.pi*v : ℝ) : ℂ)*Complex.I)\n  let primeSum (X : ℕ) (t : ℝ) := ∑ k ∈ Finset.range (X+1),\n    (((if 0 < k then (if k.Prime then Real.log k else 0) else 0) : ℝ) : ℂ) * wave ((k:ℝ)*t)\n  let arcs (X P : ℕ) : Set ℝ := {t | ∃ q a : ℕ, 1≤q ∧ q≤P ∧ a≤q ∧ a.Coprime q ∧\n    |t-(a:ℝ)/q| ≤ (P:ℝ)/((q:ℝ)*X)}\n  let primeMajor (X P m : ℕ) := intervalIntegral ((arcs X P).indicator\n    (fun t => (primeSum X t)^2 * wave (-(m:ℝ)*t))) 0 1 MeasureTheory.volume\n  let lowerEndpoint (X : ℕ) : ℕ := ⌊(X:ℝ)^(99/100:ℝ)⌋₊\n  let boundary (Y X j : ℕ) := min X (1+2^j*(Y-1))\n  let pieces (Y X : ℕ) := (Finset.range (Nat.log 2 X+1)).filter\n    (fun j => boundary Y X j < boundary Y X (j+1))\n  let survivingCharacter (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (Y X : ℕ) (d θ : ℝ) : ℂ :=\n    ∑ j ∈ pieces Y X, let a : ℝ := boundary Y X j\n      let b : ℝ := boundary Y X (j+1)\n      Goldbach.principalFlag χ * GoldbachTwistedMellin.transform a b θ 1 -\n        ∑ z ∈ (GoldbachTwistedMellin.exceptionalZeros χ ((2*a)^8)).filter (fun z =>\n          χ.primitiveCharacter=1 ∨ 1-d<z.re ∨ (X:ℝ)^(323/1000:ℝ)<(χ.conductor:ℝ)*|z.im|),\n          (analyticOrderNatAt (Goldbach.regularizedL χ) z : ℂ) * GoldbachTwistedMellin.transform a b θ z\n  let retainedMajor (X P m : ℕ) (d : ℝ) : ℂ :=\n    let Y := lowerEndpoint X\n    ∑ q ∈ Finset.Icc 1 P, if h : q=0 then 0 else\n      let _ : NeZero q := ⟨h⟩\n      let R : ℝ := (P:ℝ)/((q:ℝ)*X)\n      ∑ u : (ZMod q)ˣ, intervalIntegral (fun t : ℝ =>\n        (∑ χ : DirichletCharacter ℂ q, survivingCharacter q χ Y X d (2*Real.pi*t) *\n          GoldbachTwistedMellin.additiveWeight (u:ZMod q) χ)^2 *\n          wave (-(m:ℝ)*(((u:ZMod q).val:ℝ)/q+t))) (-R) R MeasureTheory.volume\n  exact ∃ K : ℝ, 0<K ∧ ∀ᶠ X : ℕ in Filter.atTop, ∀ P : ℕ, 1≤P →\n    (P:ℝ)≤(X:ℝ)^(8/25:ℝ) → ∀ d : ℝ, 0≤d → d≤1/2 → ∀ m : ℕ,\n    ‖primeMajor X P m-retainedMajor X P m d‖ ≤\n      10*(X:ℝ)^(1-1/200:ℝ)*(Real.log X)^2 + K*(1+Real.log (X:ℝ))^19*(X:ℝ)^(1-d/40)",
+      "id": "L-goldbach-wide-major-all-height-far-zero-removal",
+      "statement": "by\n  classical\n  let wave (v : ℝ) := Complex.exp (((2*Real.pi*v : ℝ) : ℂ)*Complex.I)\n  let primeSum (X : ℕ) (t : ℝ) := ∑ k ∈ Finset.range (X+1),\n    (((if 0 < k then (if k.Prime then Real.log k else 0) else 0) : ℝ) : ℂ) * wave ((k:ℝ)*t)\n  let arcs (X P : ℕ) : Set ℝ := {t | ∃ q a : ℕ, 1≤q ∧ q≤P ∧ a≤q ∧ a.Coprime q ∧\n    |t-(a:ℝ)/q| ≤ (P:ℝ)/((q:ℝ)*X)}\n  let primeMajor (X P m : ℕ) := intervalIntegral ((arcs X P).indicator\n    (fun t => (primeSum X t)^2 * wave (-(m:ℝ)*t))) 0 1 MeasureTheory.volume\n  let lowerEndpoint (X : ℕ) : ℕ := ⌊(X:ℝ)^(99/100:ℝ)⌋₊\n  let boundary (Y X j : ℕ) := min X (1+2^j*(Y-1))\n  let pieces (Y X : ℕ) := (Finset.range (Nat.log 2 X+1)).filter\n    (fun j => boundary Y X j < boundary Y X (j+1))\n  let regular (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) : ℂ → ℂ :=\n    if χ = 1 then DirichletCharacter.LFunctionTrivChar₁ q else DirichletCharacter.LFunction χ\n  let zeros (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (H : ℝ) : Finset ℂ :=\n    let box := {z : ℂ | z ∈ Complex.reProdIm (Set.Icc (1/2) 2) (Set.Icc (-H) H) ∧ regular q χ z = 0}\n    if h : box.Finite then h.toFinset.filter (fun z => 1/2 < z.re) else ∅\n  let transform (a b θ : ℝ) (s : ℂ) := mellin (fun x : ℝ =>\n    ((max 0 (min (x-a) (min 1 (b+1-x))) : ℝ) : ℂ) * Complex.exp (((θ*x : ℝ) : ℂ)*Complex.I)) s\n  let weight (q : ℕ) [NeZero q] (u : ZMod q) (χ : DirichletCharacter ℂ q) : ℂ :=\n    starRingEnd ℂ (∑ r : ZMod q, starRingEnd ℂ (ZMod.stdAddChar (u*r))*χ r) / (q.totient:ℂ)\n  let survivingCharacter (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (Y X : ℕ) (d θ : ℝ) : ℂ :=\n    ∑ j ∈ pieces Y X, let a : ℝ := boundary Y X j\n      let b : ℝ := boundary Y X (j+1)\n      (if χ = 1 then (1:ℂ) else 0) * transform a b θ 1 -\n        ∑ z ∈ (zeros q χ ((2*a)^8)).filter (fun z =>\n          χ.primitiveCharacter=1 ∨ 1-d<z.re),\n          (analyticOrderNatAt (regular q χ) z : ℂ) * transform a b θ z\n  let retainedMajor (X P m : ℕ) (d : ℝ) : ℂ :=\n    let Y := lowerEndpoint X\n    ∑ q ∈ Finset.Icc 1 P, if h : q=0 then 0 else\n      let _ : NeZero q := ⟨h⟩\n      let R : ℝ := (P:ℝ)/((q:ℝ)*X)\n      ∑ u : (ZMod q)ˣ, intervalIntegral (fun t : ℝ =>\n        (∑ χ : DirichletCharacter ℂ q, survivingCharacter q χ Y X d (2*Real.pi*t) *\n          weight q (u:ZMod q) χ)^2 *\n          wave (-(m:ℝ)*(((u:ZMod q).val:ℝ)/q+t))) (-R) R MeasureTheory.volume\n  exact ∃ K : ℝ, 0<K ∧ ∀ᶠ X : ℕ in Filter.atTop, ∀ P : ℕ, 1≤P →\n    (P:ℝ)≤(X:ℝ)^(8/25:ℝ) → ∀ d : ℝ, 0≤d → d≤1/2 → ∀ m : ℕ,\n    ‖primeMajor X P m-retainedMajor X P m d‖ ≤\n      10*(X:ℝ)^(1-1/200:ℝ)*(Real.log X)^2 + K*(1+Real.log (X:ℝ))^23*(X:ℝ)^(1-d/40)",
       "plain_statement": {
-        "zh": "在 P≤X^(8/25) 的宽主弧上，用实际显式公式删去非主本原导子 r 对应的零点，只删实部不超过 1−d 且 r|Im ρ|≤X^0.323 的项。对每个目标 m 一致地估计与未截前缀的素数主弧系数之差。",
-        "en": "On major arcs of width P up to X^(8/25), remove from the explicit formula the zeros induced by nonprincipal primitive characters of conductor r with real part at most 1−d and r times the absolute ordinate at most X^0.323. Bound the error against the untrimmed prime coefficient uniformly in the target m."
+        "zh": "在 P≤X^(8/25) 的宽主弧上，从显式公式的每段零点表里删去所有来自本原非主特征且实部不超过 1−d 的零点。对每个目标 m，一致控制与完整素数主弧系数之差。",
+        "en": "For major arcs of width P up to X^(8/25), delete every zero in each explicit-formula segment induced by a nonprincipal primitive character with real part at most 1−d. Bound the error against the full prime major-arc coefficient uniformly for every target m."
       },
       "brief": {
-        "zh": "取 Y=⌊X^0.99⌋。在每段 [a,b] 内按真实特征、原重数保留其余零点，保留主项，并在平方之后比较系数，以包含所有交叉项。误差不超过 10 X^0.995(log X)^2 + K(1+log X)^19 X^(1−d/40)。K 和大尺度起点对 1≤P≤X^(8/25)、0≤d≤1/2 及所有自然数 m 一致。固定正 d 时误差为 o(X)，这一步无需扣除任何偶目标。可用于同时多表示数路线中的宽主弧替换。参见 Pintz 第一部分第 8 节。",
-        "en": "Set Y=floor(X^0.99). On each interval [a,b], keep the pole and the remaining zeros with their actual character multiplicities. Compare the squared sums, including the cross terms. The error is at most 10 X^0.995 (log X)^2 + K (1+log X)^19 X^(1−d/40). Both K and the large-X threshold are uniform in 1≤P≤X^(8/25), 0≤d≤1/2, and every natural target m. Each fixed positive d gives o(X) without discarding any targets. This estimate feeds the wide-major-arc replacement in the simultaneous many-representations problem. See section 8 of Pintz, Part I."
+        "zh": "取 Y=⌊X^0.99⌋。在每段 [a,b] 的完整显式公式列表 |Im ρ|≤(2a)^8 中，按原始特征和重数保留主特征的所有零点、非主特征的近一零点及极点。平方后比较系数，包含全部交叉项。误差上界为 10 X^0.995(log X)^2 + K(1+log X)^23 X^(1−d/40)，对 1≤P≤X^(8/25)、0≤d≤1/2 及所有自然数 m 一致。固定正 d 时为 o(X)。此估计服务于同时多表示数路线，解析背景见 Pintz 第一部分第 8 节。",
+        "en": "Take Y=floor(X^0.99). On each [a,b], use the full explicit-formula list up to (2a)^8, preserving the pole, all zeros of principal primitive origin, and near-one nonprincipal zeros with their original character multiplicities. Squaring retains every cross term. The error is at most 10 X^0.995 (log X)^2 + K(1+log X)^23 X^(1−d/40), uniformly for 1≤P≤X^(8/25), 0≤d≤1/2 and every natural target m. For each fixed positive d this is o(X). The estimate feeds the simultaneous many-representations route. See Pintz, Part I, section 8."
       },
       "source": "https://arxiv.org/abs/1804.05561",
       "program": "exceptions",
@@ -16630,8 +16630,8 @@
         "L-goldbach-binary-shift-exception-union"
       ],
       "track": "exceptions",
-      "module": "Conjectures.Goldbach.WideMajorFarZeroRemoval",
-      "file": "lean/Conjectures/Goldbach/WideMajorFarZeroRemoval.lean",
+      "module": "Conjectures.Goldbach.WideMajorAllHeightFarZeroRemoval",
+      "file": "lean/Conjectures/Goldbach/WideMajorAllHeightFarZeroRemoval.lean",
       "route_source": "exceptions"
     },
     {
@@ -16853,8 +16853,8 @@
       "source": "https://doi.org/10.1360/ya1973-16-2-157",
       "track": "explicit-sieve-analytic-inputs",
       "role": "lemma",
-      "module": "Conjectures.Goldbach.ChenG3SwitchedUpper",
       "file": "lean/Conjectures/Goldbach/ChenG3SwitchedUpper.lean",
+      "module": "Conjectures.Goldbach.ChenG3SwitchedUpper",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -16901,8 +16901,8 @@
       "source": "https://doi.org/10.1090/S0025-5718-2014-02898-6",
       "track": "explicit-sieve-analytic-inputs",
       "role": "lemma",
-      "module": "Conjectures.Goldbach.GmDirichletZeroCount",
       "file": "lean/Conjectures/Goldbach/GmDirichletZeroCount.lean",
+      "module": "Conjectures.Goldbach.GmDirichletZeroCount",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -16952,8 +16952,8 @@
       "source": "https://doi.org/10.1016/j.jnt.2018.12.005",
       "track": "explicit-sieve-analytic-inputs",
       "role": "conditional",
-      "module": "Conjectures.Goldbach.GmSmoothedExplicitFormula",
       "file": "lean/Conjectures/Goldbach/GmSmoothedExplicitFormula.lean",
+      "module": "Conjectures.Goldbach.GmSmoothedExplicitFormula",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -16998,8 +16998,8 @@
       "source": "https://doi.org/10.1016/j.jnt.2018.12.005",
       "track": "explicit-sieve-analytic-inputs",
       "role": "conditional",
-      "module": "Conjectures.Goldbach.GmUnsmoothPsiAp",
       "file": "lean/Conjectures/Goldbach/GmUnsmoothPsiAp.lean",
+      "module": "Conjectures.Goldbach.GmUnsmoothPsiAp",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17024,8 +17024,8 @@
       "source": "https://arxiv.org/abs/2208.01229",
       "track": "explicit-sieve-analytic-inputs",
       "role": "conditional",
-      "module": "Conjectures.Goldbach.JsLemma51Assembly",
       "file": "lean/Conjectures/Goldbach/JsLemma51Assembly.lean",
+      "module": "Conjectures.Goldbach.JsLemma51Assembly",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17069,8 +17069,8 @@
       "source": "https://arxiv.org/abs/2207.09452",
       "track": "explicit-sieve-analytic-inputs",
       "role": "lemma",
-      "module": "Conjectures.Goldbach.MertensMidRangeBjv16",
       "file": "lean/Conjectures/Goldbach/MertensMidRangeBjv16.lean",
+      "module": "Conjectures.Goldbach.MertensMidRangeBjv16",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17095,8 +17095,8 @@
       "source": "https://arxiv.org/abs/2208.01229",
       "track": "explicit-sieve-analytic-inputs",
       "role": "lemma",
-      "module": "Conjectures.Goldbach.MertensPremiseAssembly",
       "file": "lean/Conjectures/Goldbach/MertensPremiseAssembly.lean",
+      "module": "Conjectures.Goldbach.MertensPremiseAssembly",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17117,8 +17117,8 @@
       "source": "https://arxiv.org/abs/2208.01229",
       "track": "explicit-sieve-analytic-inputs",
       "role": "lemma",
-      "module": "Conjectures.Goldbach.MertensSmallRangeCert",
       "file": "lean/Conjectures/Goldbach/MertensSmallRangeCert.lean",
+      "module": "Conjectures.Goldbach.MertensSmallRangeCert",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17141,8 +17141,8 @@
       "source": "https://arxiv.org/abs/2208.01229",
       "track": "explicit-sieve-analytic-inputs",
       "role": "lemma",
-      "module": "Conjectures.Goldbach.MertensTailJs32",
       "file": "lean/Conjectures/Goldbach/MertensTailJs32.lean",
+      "module": "Conjectures.Goldbach.MertensTailJs32",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17189,8 +17189,8 @@
       "source": "https://doi.org/10.1007/BF02006964",
       "track": "explicit-sieve-analytic-inputs",
       "role": "lemma",
-      "module": "Conjectures.Goldbach.PandingEndpointBound",
       "file": "lean/Conjectures/Goldbach/PandingEndpointBound.lean",
+      "module": "Conjectures.Goldbach.PandingEndpointBound",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17215,8 +17215,8 @@
       "source": "https://doi.org/10.1090/S0025-5718-1976-0457374-X",
       "track": "explicit-sieve-analytic-inputs",
       "role": "conditional",
-      "module": "Conjectures.Goldbach.RhSchoenfeldPiAssembly",
       "file": "lean/Conjectures/Goldbach/RhSchoenfeldPiAssembly.lean",
+      "module": "Conjectures.Goldbach.RhSchoenfeldPiAssembly",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17240,8 +17240,8 @@
       "source": "https://doi.org/10.1090/S0025-5718-1976-0457374-X",
       "track": "explicit-sieve-analytic-inputs",
       "role": "conditional",
-      "module": "Conjectures.Goldbach.RhSchoenfeldPsi",
       "file": "lean/Conjectures/Goldbach/RhSchoenfeldPsi.lean",
+      "module": "Conjectures.Goldbach.RhSchoenfeldPsi",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17262,8 +17262,8 @@
       "source": "https://doi.org/10.1112/S0025579300004708",
       "track": "explicit-sieve-analytic-inputs",
       "role": "lemma",
-      "module": "Conjectures.Goldbach.SharpMultiplicativeLargeSieve",
       "file": "lean/Conjectures/Goldbach/SharpMultiplicativeLargeSieve.lean",
+      "module": "Conjectures.Goldbach.SharpMultiplicativeLargeSieve",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17286,8 +17286,8 @@
       "source": "https://doi.org/10.1090/S0025-5718-1976-0457374-X",
       "track": "explicit-sieve-analytic-inputs",
       "role": "lemma",
-      "module": "Conjectures.Goldbach.ZetaTruncatedExplicitPsi",
       "file": "lean/Conjectures/Goldbach/ZetaTruncatedExplicitPsi.lean",
+      "module": "Conjectures.Goldbach.ZetaTruncatedExplicitPsi",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17308,8 +17308,8 @@
       "source": "https://doi.org/10.2307/2371491",
       "track": "explicit-sieve-analytic-inputs",
       "role": "lemma",
-      "module": "Conjectures.Goldbach.ZetaZeroCountExplicit",
       "file": "lean/Conjectures/Goldbach/ZetaZeroCountExplicit.lean",
+      "module": "Conjectures.Goldbach.ZetaZeroCountExplicit",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -24399,8 +24399,8 @@
       "depends_on": [],
       "role": "lemma",
       "imports": [],
-      "module": "Conjectures.Goldbach.B13InnerLowFarDiagonalAndEdgesSaving",
       "file": "lean/Conjectures/Goldbach/B13InnerLowFarDiagonalAndEdgesSaving.lean",
+      "module": "Conjectures.Goldbach.B13InnerLowFarDiagonalAndEdgesSaving",
       "track": "signed-factor-windows",
       "route_source": "signed-factor-windows"
     },
@@ -24422,8 +24422,8 @@
       "depends_on": [],
       "role": "lemma",
       "imports": [],
-      "module": "Conjectures.Goldbach.B13InnerLowFarShortLeftSaving",
       "file": "lean/Conjectures/Goldbach/B13InnerLowFarShortLeftSaving.lean",
+      "module": "Conjectures.Goldbach.B13InnerLowFarShortLeftSaving",
       "track": "signed-factor-windows",
       "route_source": "signed-factor-windows"
     },
@@ -24445,8 +24445,8 @@
       "depends_on": [],
       "role": "lemma",
       "imports": [],
-      "module": "Conjectures.Goldbach.B13InnerLowNearAndEndpointSaving",
       "file": "lean/Conjectures/Goldbach/B13InnerLowNearAndEndpointSaving.lean",
+      "module": "Conjectures.Goldbach.B13InnerLowNearAndEndpointSaving",
       "track": "signed-factor-windows",
       "route_source": "signed-factor-windows"
     },
